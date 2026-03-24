@@ -18,49 +18,45 @@ const Application = () => {
   const navigateTo = useNavigate();
   const { id } = useParams();
 
-  // Function to handle file input changes with validation
-  const handleFileChange = (event) => {
-    const file = event.target.files[0];
-    setFileError("");
-    
-    if (!file) {
+  // ✅ Updated File Handler (PDF Only)
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+
+    if (!file) return;
+
+    // Allow only PDF
+    if (file.type !== "application/pdf") {
+      setFileError("Please upload PDF file only.");
       setResume(null);
       return;
     }
-    
-    // Check file type
-    const allowedTypes = ["image/png", "image/jpeg", "image/webp"];
-    if (!allowedTypes.includes(file.type)) {
-      setFileError("Please select a valid image file (PNG, JPEG, or WEBP)");
-      setResume(null);
-      return;
-    }
-    
-    // Check file size (limit to 2MB)
+
+    // File size limit (2MB)
     if (file.size > 2 * 1024 * 1024) {
       setFileError("File size should be less than 2MB");
       setResume(null);
       return;
     }
-    
+
+    setFileError("");
     setResume(file);
   };
 
   const handleApplication = async (e) => {
     e.preventDefault();
-    
-    // Validate form
+
     if (!name || !email || !phone || !address || !coverLetter) {
       toast.error("Please fill in all fields");
       return;
     }
-    
+
     if (!resume) {
       setFileError("Please upload your resume");
       return;
     }
-    
+
     setLoading(true);
+
     const formData = new FormData();
     formData.append("name", name);
     formData.append("email", email);
@@ -81,22 +77,30 @@ const Application = () => {
           },
         }
       );
+
       setName("");
       setEmail("");
       setCoverLetter("");
       setPhone("");
       setAddress("");
       setResume(null);
+
       toast.success(data.message);
       navigateTo("/job/getall");
     } catch (error) {
-      const errorMessage = error.response?.data?.message || 
+      const errorMessage =
+        error.response?.data?.message ||
         "Something went wrong. Please try again later.";
+
       toast.error(errorMessage);
-      
-      // Show specific message for Cloudinary errors
-      if (errorMessage.includes("Cloudinary") || errorMessage.includes("api_key")) {
-        toast.error("File upload service is currently unavailable. Please try again later.");
+
+      if (
+        errorMessage.includes("Cloudinary") ||
+        errorMessage.includes("api_key")
+      ) {
+        toast.error(
+          "File upload service is currently unavailable. Please try again later."
+        );
       }
     } finally {
       setLoading(false);
@@ -146,33 +150,54 @@ const Application = () => {
             onChange={(e) => setCoverLetter(e.target.value)}
             required
           />
+
           <div>
             <label
-              style={{ textAlign: "start", display: "block", fontSize: "20px" }}
+              style={{
+                textAlign: "start",
+                display: "block",
+                fontSize: "20px",
+              }}
             >
-              Upload Resume 
-              <p style={{ color: "red", fontSize: "12px", margin: "5px 0 0 0" }}>
-                (Supported formats: PNG, JPEG, WEBP. Max size: 2MB)
+              Upload Resume
+              <p
+                style={{
+                  color: "red",
+                  fontSize: "12px",
+                  margin: "5px 0 0 0",
+                }}
+              >
+                (Supported format: PDF only. Max size: 2MB)
               </p>
             </label>
+
             <input
               type="file"
-              accept=".png,.jpg,.jpeg,.webp"
+              name="resume"
+              accept=".pdf"
               onChange={handleFileChange}
               style={{ width: "100%" }}
             />
+
             {fileError && (
-              <p style={{ color: "red", fontSize: "14px", marginTop: "5px" }}>
+              <p
+                style={{
+                  color: "red",
+                  fontSize: "14px",
+                  marginTop: "5px",
+                }}
+              >
                 {fileError}
               </p>
             )}
           </div>
-          <button 
-            type="submit" 
+
+          <button
+            type="submit"
             disabled={loading}
-            style={{ 
+            style={{
               opacity: loading ? 0.7 : 1,
-              cursor: loading ? "not-allowed" : "pointer" 
+              cursor: loading ? "not-allowed" : "pointer",
             }}
           >
             {loading ? "Submitting..." : "Send Application"}

@@ -67,7 +67,20 @@ const MyApplications = () => {
   const closeModal = () => {
     setModalOpen(false);
   };
+const updateStatus = async (id, status) => {
+  try {
+    const res = await axios.put(
+      `http://localhost:4000/api/v1/application/update-status/${id}`,
+      { status },
+      { withCredentials: true }
+    );
 
+    toast.success(res.data.message);
+
+  } catch (error) {
+    toast.error(error.response?.data?.message || "Error updating status");
+  }
+};
   return (
     <section className="my_applications page">
       {user && user.role === "Job Seeker" ? (
@@ -106,15 +119,16 @@ const MyApplications = () => {
               </center>
             </>
           ) : (
-            applications.map((element) => {
-              return (
-                <EmployerCard
-                  element={element}
-                  key={element._id}
-                  openModal={openModal}
-                />
-              );
-            })
+           applications.map((element) => {
+  return (
+    <EmployerCard
+      element={element}
+      key={element._id}
+      openModal={openModal}
+      updateStatus={updateStatus}
+    />
+  );
+})
           )}
         </div>
       )}
@@ -147,14 +161,29 @@ const JobSeekerCard = ({ element, deleteApplication, openModal }) => {
           <p>
             <span>CoverLetter:</span> {element.coverLetter}
           </p>
+          <p>
+            <span>Resume Score:</span> {element.score}
+          </p>
+
+          <p>
+            <span>Status:</span> {element.status}
+          </p>
         </div>
-        <div className="resume">
-          <img
-            src={element.resume.url}
-            alt="resume"
-            onClick={() => openModal(element.resume.url)}
-          />
-        </div>
+       <div className="resume">
+  <button
+    onClick={() => window.open(element.resume.url, "_blank")}
+    style={{
+      padding: "8px 8px",
+      backgroundColor: "#007bff",
+      color: "white",
+      border: "none",
+      borderRadius: "5px",
+      cursor: "pointer"
+    }}
+  >
+    📄 View Resume
+  </button>
+</div>
         <div className="btn_area">
           <button onClick={() => deleteApplication(element._id)}>
             Delete Application
@@ -165,7 +194,7 @@ const JobSeekerCard = ({ element, deleteApplication, openModal }) => {
   );
 };
 
-const EmployerCard = ({ element, openModal }) => {
+const EmployerCard = ({ element, openModal, updateStatus }) => {
   return (
     <>
       <div className="job_seeker_card">
@@ -185,14 +214,83 @@ const EmployerCard = ({ element, openModal }) => {
           <p>
             <span>CoverLetter:</span> {element.coverLetter}
           </p>
+          <p>
+            <span>Resume Score:</span> {element.score}
+          </p>
+          <p>
+            <span>Status:</span>{" "}
+            {element.status ? element.status : "pending"}
+          </p>
         </div>
+
         <div className="resume">
-          <img
-            src={element.resume.url}
-            alt="resume"
-            onClick={() => openModal(element.resume.url)}
-          />
+          <button
+            onClick={() => window.open(element.resume.url, "_blank")}
+            style={{
+              padding: "8px 8px",
+              backgroundColor: "#007bff",
+              color: "white",
+              border: "none",
+              borderRadius: "5px",
+              cursor: "pointer",
+            }}
+          >
+            📄 View Resume
+          </button>
         </div>
+
+        {/* Employer Action Buttons */}
+
+        {(!element.status || element.status === "pending") && (
+          <div
+            style={{
+              marginTop: "10px",
+              display: "flex",
+              gap: "10px",
+            }}
+          >
+            <button
+              onClick={() => updateStatus(element._id, "shortlisted")}
+              style={{
+                padding: "6px 10px",
+                backgroundColor: "#ffc107",
+                border: "none",
+                borderRadius: "4px",
+                cursor: "pointer",
+              }}
+            >
+              Shortlist
+            </button>
+
+            <button
+              onClick={() => updateStatus(element._id, "rejected")}
+              style={{
+                padding: "6px 10px",
+                backgroundColor: "#dc3545",
+                color: "white",
+                border: "none",
+                borderRadius: "4px",
+                cursor: "pointer",
+              }}
+            >
+              Reject
+            </button>
+
+            <button
+              onClick={() => updateStatus(element._id, "accepted")}
+              style={{
+                padding: "6px 10px",
+                backgroundColor: "#28a745",
+                color: "white",
+                border: "none",
+                borderRadius: "4px",
+                cursor: "pointer",
+              }}
+            >
+              Accept
+            </button>
+          </div>
+        )}
       </div>
     </>
   );

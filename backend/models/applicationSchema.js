@@ -59,6 +59,21 @@ const applicationSchema = new mongoose.Schema({
       required: true,
     },
   },
+  status: {
+  type: String,
+  enum: ["applied", "shortlisted", "rejected"],
+  default: "applied"
+},
+
+score: {
+  type: Number,
+  default: 0
+},
+
+processed: {
+  type: Boolean,
+  default: false
+}
 });
 
 export const Application = mongoose.model("Application", applicationSchema);
